@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#D9DDDC"/>
+<title>قالب — مدرسة الإخوة ميسومي (v24)</title>
+<style>
+  :root{
+    --pearl:#D9DDDC;
+    --harbor:#C7C6C1;
+    --border:#BDB7AB;
+    --charcoal:#222021;
+    --anchor:#3E424B;
+    --bg: var(--pearl);
+    --surface:#FFFFFF;
+    --text: var(--charcoal);
+    --shadow: 0 6px 24px rgba(0,0,0,.08);
+    --r: 20px;
+    --fast: 160ms; --medium: 220ms;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0b0f; --surface:#121421; --text:#f8fafc; --border:#243049; --shadow:0 10px 30px rgba(0,0,0,.35)
+    }
+  }
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Naskh Arabic",Arial}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  .appbar{position:sticky;top:0;z-index:10;background:var(--harbor);border-bottom:1px solid var(--border);
+          display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 14px;box-shadow:var(--shadow)}
+  .brandBox{display:flex;gap:12px;align-items:center}
+  .titles{display:flex;flex-direction:column;line-height:1.05}
+  .school{font-weight:900}
+  .owner{opacity:.9}
+  .clearBtn{min-width:48px;height:48px;border:0;border-radius:999px;background:var(--anchor);color:#fff;
+           display:flex;align-items:center;justify-content:center;padding:0 16px;gap:8px;cursor:pointer}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-top:12px}
+
+  .levels{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  .lvl{width:52px;height:52px;border-radius:26px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+       cursor:pointer;font-weight:900;box-shadow:var(--shadow)}
+  .lvl.active{outline:4px solid rgba(0,0,0,.08)}
+
+  .summary{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+  .sumCard{padding:14px;border-radius:16px;border:1px solid var(--border);background:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow)}
+  .sumCard .val{font-family:"Times New Roman",Times,serif;font-weight:900}
+
+  .matList{display:flex;flex-direction:column;gap:12px}
+  .mat{display:flex;flex-direction:column;gap:10px}
+  .infoBox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 12px;text-align:center;box-shadow:var(--shadow);
+           transition:transform var(--fast) cubic-bezier(.2,.8,.2,1), background-color var(--fast)}
+  .infoBox:active{transform:scale(.98)}
+  .infoBox .name{font-weight:900;margin-bottom:4px;font-size:1.2rem}
+  .infoBox .price{font-weight:900;color:var(--anchor)}
+  .ctrlBox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:10px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
+  .btn{width:46px;height:46px;border-radius:14px;border:1px solid var(--border);background:#e9ecef;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .qty{width:84px;height:46px;border-radius:14px;border:1px solid var(--border);text-align:center;font-weight:900;font-family:"Times New Roman",Times,serif}
+
+  .mat.selected .infoBox,.mat.selected .ctrlBox{background:var(--anchor);color:#fff;border-color:#2b2f37}
+  .mat.selected .infoBox .price{color:#fff}
+
+  .total{margin-top:14px;padding:14px;border-radius:18px;background:#fff;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:900;box-shadow:var(--shadow)}
+  .total #grand{font-family:"Times New Roman",Times,serif;font-weight:900;font-size:1.4rem}
+
+  .overlay{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:saturate(120%) blur(2px);
+           z-index:50;opacity:0;transition:opacity 180ms ease}
+  .overlay.show{display:flex;opacity:1}
+  .sheet{width:100%;max-width:520px;height:50vh;background:var(--surface);border-top-left-radius:24px;border-top-right-radius:24px;border:1px solid var(--border);
+         box-shadow:var(--shadow);padding:16px 16px 22px;display:flex;flex-direction:column;gap:10px;transform:translateY(100%);transition:transform 240ms ease}
+  .overlay.show .sheet{transform:translateY(0)}
+  @media (prefers-reduced-motion: reduce){ .overlay{transition:none} .sheet{transition:none;transform:none} }
+</style>
+</head>
+<body>
+<div class="appbar">
+  <div class="brandBox">
+    <img src="school-logo.png" alt="شعار" style="width:46px;height:46px;border-radius:12px;border:1px solid var(--border);cursor:pointer" id="aboutBtn">
+    <div class="titles">
+      <div class="school">مدرسة الإخوة ميسومي</div>
+      <div class="owner">بوضرسة أحمد</div>
+    </div>
+  </div>
+  <button class="clearBtn" id="resetTop">🗑 مسح</button>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="levels" id="levelButtons"></div>
+    <div class="summary" id="summaryCards" style="display:none"></div>
+    <div class="matList" id="materials"></div>
+    <div class="total">
+      <span>الإجمالي</span>
+      <span id="grand">—</span>
+    </div>
+  </div>
+</div>
+
+<div id="aboutOverlay" class="overlay">
+  <div id="aboutSheet" class="sheet">
+    <div style="display:flex;justify-content:center;align-items:center;margin-bottom:6px;"><div style="width:48px;height:4px;border-radius:2px;background:var(--border)"></div></div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="school-logo.png" alt="logo" style="width:36px;height:36px;border-radius:10px;border:1px solid var(--border)">
+      <div style="display:flex;flex-direction:column;line-height:1.1">
+        <div style="font-weight:900">About this app — تنظيم الطلبيات</div>
+        <div style="opacity:.85">قالب طلب الكتب — مدرسة الإخوة ميسومي</div>
+      </div>
+    </div>
+    <div class="card" style="margin:0;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;"><span style="font-weight:900">School</span><span style="font-weight:900">مدرسة الإخوة ميسومي</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-weight:900">Author</span><span style="font-weight:900">بوضرسة أحمد</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-weight:900">Purpose</span><span style="font-weight:900">تنظيم الطلبيات</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-weight:900">Version</span><span id="aboutVersion" style="font-weight:900">v24 (Template)</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-weight:900">©</span><span style="font-weight:900">2025</span></div>
+    </div>
+    <div style="margin-top:auto;opacity:.7">اضغط خارج النافذة للإغلاق.</div>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+
+const LEVELS = {
+  "السنة 5": [["القراءة",260],["الرياضيات",250],["ت علمية",250],["ت اسلامية",220],["فرنسية",250],["تاريخ",200],["جغرافيا",220],["انشطة فرنسية",250],["انشطة لغة",220],["أنشطة رياضيات",220],["تربية مدنية",220],["انجليزية",250]],
+  "السنة 4": [["القراءة",250],["الرياضيات",250],["ت علمية",220],["ت اسلامية",220],["فرنسية",220],["تاريخ و جغرافيا",220],["انشطة فرنسية",220],["انشطة لغة",220],["أنشطة رياضيات",220],["تربية مدنية",100],["انجليزية",250]],
+  "السنة 3": [["القراءة",250],["الرياضيات",220],["ت علمية",220],["ت اسلامية",200],["فرنسية",220],["تاريخ و جغرافيا",200],["انشطة فرنسية",200],["انشطة لغة",220],["أنشطة رياضيات",200],["انجليزية",200]],
+  "السنة 2 (أ)": [["اللغة",300],["م علمية",300],["انشطة لغة",300],["أنشطة رياضيات",250]],
+  "السنة 1": [["اللغة",260],["م علمية",260],["انشطة لغة",200],["أنشطة رياضيات",220]]
+};
+const ACT_NAMES = new Set(["انشطة فرنسية","انشطة لغة","أنشطة رياضيات"]);
+const matBox=document.getElementById('materials'), levelBox=document.getElementById('levelButtons'), sumBox=document.getElementById('summaryCards'), grand=document.getElementById('grand');
+const resetTop=document.getElementById('resetTop');
+const aboutOverlay=document.getElementById('aboutOverlay'), aboutSheet=document.getElementById('aboutSheet'), aboutBtn=document.getElementById('aboutBtn');
+
+function fmt(n){return new Intl.NumberFormat('ar-DZ',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' دج'}
+function shortLabel(level){return level.startsWith("السنة 2")?"2":level.split(" ").pop()}
+function keyFor(level){return 'misoumi_template_v24_'+level}
+let currentLevel="السنة 5";
+
+function totalsAssumeOne(level){
+  let all=0, acts=0;
+  (LEVELS[level]||[]).forEach(([name,price])=>{ all+=price; if(ACT_NAMES.has(name)) acts+=price; });
+  return {all, acts};
+}
+function buildLevelButtons(){
+  levelBox.innerHTML="";
+  Object.keys(LEVELS).forEach(l=>{
+    const b=document.createElement('button');
+    b.className='lvl'; b.textContent=shortLabel(l); b.dataset.level=l;
+    b.addEventListener('click',()=>render(l));
+    levelBox.appendChild(b);
+  });
+}
+function renderSummary(level){
+  sumBox.style.display='flex';
+  const {all,acts}=totalsAssumeOne(level);
+  sumBox.innerHTML=`
+    <div class="sumCard totalBox"><div class="title">الإجمالي</div><div class="val value">${fmt(all)}</div></div>
+    <div class="sumCard activitiesBox"><div class="title">إجمالي الأنشطة</div><div class="val value">${fmt(acts)}</div></div>`;
+}
+function matItem(name, price, idx){
+  const box=document.createElement('div');
+  box.className='mat';
+  box.innerHTML=`
+    <div class="infoBox">
+      <div class="name">كتاب ${name}</div>
+      <div class="price">${price.toFixed(2)} دج</div>
+    </div>
+    <div class="ctrlBox">
+      <button class="btn minus" type="button">−</button>
+      <input class="qty" type="number" min="0" step="1" value="0" inputmode="numeric" pattern="[0-9]*">
+      <button class="btn plus" type="button">+</button>
+    </div>`;
+  box.dataset.price=price; box.dataset.name=name;
+
+  const info = box.querySelector('.infoBox');
+  info.addEventListener('pointerdown',()=>info.style.transform='scale(.97)');
+  info.addEventListener('pointerup',()=>info.style.transform='');
+  info.addEventListener('click',()=>{ const q=box.querySelector('.qty'); q.value=(+q.value||0)+1; updateSelected(box); compute(); saveState(); });
+
+  box.querySelector('.plus').addEventListener('click', ()=>{ const q=box.querySelector('.qty'); q.value=(+q.value||0)+1; updateSelected(box); compute(); saveState(); });
+  box.querySelector('.minus').addEventListener('click', ()=>{ const q=box.querySelector('.qty'); q.value=Math.max(0,(+q.value||0)-1); updateSelected(box); compute(); saveState(); });
+  box.querySelector('.qty').addEventListener('input', ()=>{ updateSelected(box); compute(); saveState(); });
+  return box;
+}
+function updateSelected(box){
+  const q=+(box.querySelector('.qty').value||0);
+  box.classList.toggle('selected', q>0);
+}
+function render(level){
+  currentLevel=level;
+  document.querySelectorAll('.lvl').forEach(b=>b.classList.toggle('active',b.dataset.level===level));
+  renderSummary(level);
+  matBox.innerHTML='';
+  (LEVELS[level]||[]).forEach(([n,p],i)=>{ matBox.appendChild(matItem(n,p,i)); });
+  loadState(level);
+  compute();
+}
+function compute(){
+  let total=0;
+  document.querySelectorAll('#materials .mat').forEach(m=>{ total += (+m.dataset.price) * (+(m.querySelector('.qty').value||0)); });
+  grand.textContent = total>0 ? fmt(total) : '—';
+}
+function saveState(){
+  const state = Array.from(document.querySelectorAll('#materials .mat')).map(m=>+(m.querySelector('.qty').value||0));
+  localStorage.setItem(keyFor(currentLevel), JSON.stringify(state));
+}
+function loadState(level){
+  try{ const raw=localStorage.getItem(keyFor(level)); if(!raw) return;
+    const arr=JSON.parse(raw); const cards=document.querySelectorAll('#materials .mat');
+    arr.forEach((v,i)=>{ if(cards[i]){ cards[i].querySelector('.qty').value=v; updateSelected(cards[i]); } });
+  }catch(e){}
+}
+function resetAll(){
+  document.querySelectorAll('#materials .mat').forEach(m=>{ m.querySelector('.qty').value=0; m.classList.remove('selected'); });
+  grand.textContent='—';
+  localStorage.removeItem(keyFor(currentLevel));
+}
+resetTop.addEventListener('click', resetAll);
+aboutBtn.addEventListener('click', ()=>{ document.getElementById('aboutOverlay').classList.toggle('show'); });
+document.getElementById('aboutOverlay').addEventListener('click', (e)=>{ if(!document.getElementById('aboutSheet').contains(e.target)) document.getElementById('aboutOverlay').classList.remove('show'); });
+
+buildLevelButtons(); render("السنة 5");
+</script>
+</body>
+</html>
